@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0F0F0E">
+  <title>Add Video Snippet — Portfolio Helper</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <style>
+    @font-face {
+      font-family: "Instrument Serif";
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url("../assets/fonts/instrument-serif-400.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Inter Tight";
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url("../assets/fonts/inter-tight-latin.woff2") format("woff2");
+    }
+    :root {
+      color-scheme: dark;
+      --bg: #0F0F0E;
+      --surface: #161614;
+      --surface-2: #1E1E1B;
+      --line: rgba(250, 249, 245, 0.1);
+      --line-strong: rgba(250, 249, 245, 0.24);
+      --text: #FAF9F5;
+      --muted: #B0AEA5;
+      --ember: #D97757;
+      --signal: #D4F23A;
+      --ink: #141413;
+      --font-display: "Instrument Serif", Georgia, serif;
+      --font-sans: "Inter Tight", system-ui, -apple-system, sans-serif;
+      --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      padding: 24px 16px 56px;
+    }
+    .wrap {
+      max-width: 1040px;
+      margin-inline: auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 28px;
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 0.98;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+    @media (min-width: 860px) {
+      .grid {
+        grid-template-columns: 1.05fr 0.95fr;
+        align-items: start;
+      }
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 20px;
+    }
+    .fields {
+      display: grid;
+      gap: 16px;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 520px) {
+      .row-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    label {
+      display: grid;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    input[type="text"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line-strong);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--ember);
+      outline-offset: 2px;
+    }
+    .chips-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      font-size: 13px;
+      text-transform: none;
+      letter-spacing: normal;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .check-pill input {
+      accent-color: var(--ember);
+      margin: 0;
+    }
+    .status-line {
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      text-transform: none;
+      letter-spacing: normal;
+      color: var(--muted);
+    }
+    .status-line.ok { color: var(--signal); }
+    .status-line.warn { color: var(--ember); }
+    .preview-thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .preview-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .preview-empty {
+      font-size: 13px;
+      color: var(--muted);
+      padding: 16px;
+      text-align: center;
+    }
+    .output-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .output-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .copy-btn {
+      min-height: 44px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--ember);
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    pre {
+      margin: 0;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .rec-fields[hidden] { display: none; }
+    .hint {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    code {
+      font-family: var(--font-mono);
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Add a video to <em>data/projects.js</em></h1>
+      </div>
+      <span class="badge">PRIVATE TOOL · NOINDEX</span>
+    </header>
+
+    <div class="grid">
+      <section class="panel" aria-label="Video details">
+        <div class="fields">
+          <label>
+            YouTube Link or Video ID
+            <input id="yt-url" type="text" placeholder="Paste watch, youtu.be, shorts, embed link, or 11-char ID" autocomplete="off">
+            <span id="yt-status" class="status-line">Supports youtube.com/watch, youtu.be, /shorts/, /embed/, /live/</span>
+          </label>
+
+          <div class="row-2">
+            <label>
+              Section
+              <select id="section">
+                <option value="client">client</option>
+                <option value="showreel">showreel</option>
+                <option value="recreation">recreation</option>
+              </select>
+            </label>
+
+            <label>
+              Category
+              <input id="category" type="text" list="category-list" value="Commercial" placeholder="Commercial, YouTube, Short-Form...">
+              <datalist id="category-list">
+                <option value="Commercial"></option>
+                <option value="YouTube"></option>
+                <option value="Short-Form"></option>
+                <option value="Showreel"></option>
+                <option value="Color & VFX"></option>
+                <option value="Commercial Study"></option>
+                <option value="Motion Study"></option>
+              </datalist>
+            </label>
+          </div>
+
+          <label>
+            Title
+            <input id="title" type="text" placeholder="e.g. Studio Headphones Launch Film">
+          </label>
+
+          <div class="row-2">
+            <label>
+              Project ID (url-safe slug)
+              <input id="slug" type="text" placeholder="auto-generated-from-title">
+            </label>
+
+            <label>
+              Client (or Confidential)
+              <input id="client" type="text" placeholder="Brand name or Confidential">
+            </label>
+          </div>
+
+          <div class="row-2">
+            <label>
+              Aspect Ratio
+              <select id="aspect">
+                <option value="16:9">16:9</option>
+                <option value="9:16">9:16</option>
+                <option value="1:1">1:1</option>
+                <option value="4:5">4:5</option>
+              </select>
+            </label>
+
+            <label>
+              Duration
+              <input id="duration" type="text" value="01:30" placeholder="MM:SS">
+            </label>
+          </div>
+
+          <div class="row-2">
+            <label>
+              Date
+              <input id="date" type="date">
+            </label>
+
+            <label class="check-pill" style="align-self:end;">
+              <input id="featured" type="checkbox">
+              <span>Featured slot (hero / master reel)</span>
+            </label>
+          </div>
+
+          <div>
+            <span style="display:block;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Roles</span>
+            <div class="chips-group" id="roles-group">
+              <label class="check-pill"><input type="checkbox" value="Edit" checked> Edit</label>
+              <label class="check-pill"><input type="checkbox" value="Color" checked> Color</label>
+              <label class="check-pill"><input type="checkbox" value="Motion"> Motion</label>
+              <label class="check-pill"><input type="checkbox" value="Sound" checked> Sound</label>
+              <label class="check-pill"><input type="checkbox" value="Subtitles"> Subtitles</label>
+              <label class="check-pill"><input type="checkbox" value="VFX"> VFX</label>
+            </div>
+          </div>
+
+          <div>
+            <span style="display:block;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Tools</span>
+            <div class="chips-group" id="tools-group">
+              <label class="check-pill"><input type="checkbox" value="Premiere Pro" checked> Premiere Pro</label>
+              <label class="check-pill"><input type="checkbox" value="After Effects"> After Effects</label>
+              <label class="check-pill"><input type="checkbox" value="DaVinci Resolve" checked> DaVinci Resolve</label>
+            </div>
+          </div>
+
+          <label>
+            One-line Summary
+            <textarea id="summary" placeholder="What it is and why the edit works."></textarea>
+          </label>
+
+          <div id="rec-fields" class="fields rec-fields" hidden>
+            <label>
+              Original Reference YouTube Link / ID (recreations only)
+              <input id="orig-url" type="text" placeholder="Optional original YouTube link">
+            </label>
+            <label>
+              Original Credit Line
+              <input id="orig-credit" type="text" placeholder="e.g. Original ad by ...">
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Generated code snippet">
+        <div class="preview-thumb" id="thumb-preview">
+          <span class="preview-empty">Thumbnail preview appears when a valid YouTube link is pasted.</span>
+        </div>
+
+        <div class="output-head">
+          <span class="output-label">Ready to paste into <code>PROJECTS</code></span>
+          <button type="button" class="copy-btn" id="copy-btn">Copy object</button>
+        </div>
+
+        <pre id="code-output"></pre>
+        <p class="hint">Paste this object at the top of <code>export const PROJECTS = [...]</code> inside <code>data/projects.js</code> and save.</p>
+      </section>
+    </div>
+  </div>
+
+  <script type="module">
+    const ytInput = document.getElementById("yt-url");
+    const ytStatus = document.getElementById("yt-status");
+    const sectionEl = document.getElementById("section");
+    const categoryEl = document.getElementById("category");
+    const titleEl = document.getElementById("title");
+    const slugEl = document.getElementById("slug");
+    const clientEl = document.getElementById("client");
+    const aspectEl = document.getElementById("aspect");
+    const durationEl = document.getElementById("duration");
+    const dateEl = document.getElementById("date");
+    const featuredEl = document.getElementById("featured");
+    const summaryEl = document.getElementById("summary");
+    const recFields = document.getElementById("rec-fields");
+    const origUrlEl = document.getElementById("orig-url");
+    const origCreditEl = document.getElementById("orig-credit");
+    const thumbPreview = document.getElementById("thumb-preview");
+    const codeOutput = document.getElementById("code-output");
+    const copyBtn = document.getElementById("copy-btn");
+
+    // Pre-fill today's local date
+    const now = new Date();
+    const localIso = [
+      now.getFullYear(),
+      String(now.getMonth() + 1).padStart(2, "0"),
+      String(now.getDate()).padStart(2, "0")
+    ].join("-");
+    dateEl.value = localIso;
+
+    let slugEditedManually = false;
+    let existingIds = new Set();
+
+    // Optional sync with ../data/projects.js when served over HTTP
+    import("../data/projects.js").then((mod) => {
+      if (Array.isArray(mod.PROJECTS)) {
+        existingIds = new Set(mod.PROJECTS.map((p) => p.id));
+        const cats = new Set(mod.PROJECTS.map((p) => p.category).filter(Boolean));
+        const datalist = document.getElementById("category-list");
+        for (const c of cats) {
+          if (!datalist.querySelector(`option[value="${CSS.escape(c)}"]`)) {
+            const opt = document.createElement("option");
+            opt.value = c;
+            datalist.appendChild(opt);
+          }
+        }
+      }
+    }).catch(() => {});
+
+    function extractYouTubeInfo(raw) {
+      const value = String(raw || "").trim();
+      if (!value) return { id: "", isShorts: false };
+
+      if (/^[A-Za-z0-9_-]{11}$/.test(value)) {
+        return { id: value, isShorts: false };
+      }
+
+      try {
+        const normalized = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+        const u = new URL(normalized);
+        const host = u.hostname.replace(/^www\./, "").toLowerCase();
+
+        if (host === "youtu.be") {
+          const seg = u.pathname.split("/").filter(Boolean)[0] || "";
+          return { id: /^[A-Za-z0-9_-]{11}$/.test(seg) ? seg : "", isShorts: false };
+        }
+
+        if (host.endsWith("youtube.com") || host === "youtube-nocookie.com") {
+          const parts = u.pathname.split("/").filter(Boolean);
+          if (parts[0] === "shorts" && parts[1]) {
+            return { id: /^[A-Za-z0-9_-]{11}$/.test(parts[1]) ? parts[1] : "", isShorts: true };
+          }
+          if ((parts[0] === "embed" || parts[0] === "live" || parts[0] === "v") && parts[1]) {
+            return { id: /^[A-Za-z0-9_-]{11}$/.test(parts[1]) ? parts[1] : "", isShorts: false };
+          }
+          const v = u.searchParams.get("v") || "";
+          return { id: /^[A-Za-z0-9_-]{11}$/.test(v) ? v : "", isShorts: false };
+        }
+      } catch {
+        // fallback regex below
+      }
+
+      const match = value.match(/(?:v=|\/(?:shorts|embed|live)\/|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return { id: match ? match[1] : "", isShorts: /\/shorts\//.test(value) };
+    }
+
+    function slugify(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 64);
+    }
+
+    function checkedValues(containerId) {
+      return Array.from(document.querySelectorAll(`#${containerId} input:checked`)).map((el) => el.value);
+    }
+
+    function renderThumbPreview(id) {
+      thumbPreview.replaceChildren();
+      if (!id) {
+        const msg = document.createElement("span");
+        msg.className = "preview-empty";
+        msg.textContent = "Thumbnail preview appears when a valid YouTube link is pasted.";
+        thumbPreview.appendChild(msg);
+        return;
+      }
+
+      const sources = [
+        `https://i.ytimg.com/vi_webp/${id}/maxresdefault.webp`,
+        `https://i.ytimg.com/vi/${id}/hq720.jpg`,
+        `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
+      ];
+      let idx = 0;
+      const img = document.createElement("img");
+      img.alt = "YouTube thumbnail preview";
+      img.src = sources[0];
+      img.addEventListener("error", () => {
+        idx += 1;
+        if (idx < sources.length) {
+          img.src = sources[idx];
+        } else {
+          thumbPreview.replaceChildren();
+          const msg = document.createElement("span");
+          msg.className = "preview-empty";
+          msg.textContent = `Extracted ID: ${id} (thumbnail unavailable)`;
+          thumbPreview.appendChild(msg);
+        }
+      });
+      thumbPreview.appendChild(img);
+    }
+
+    let lastRenderedId = "";
+
+    function updateAll() {
+      const { id: ytId, isShorts } = extractYouTubeInfo(ytInput.value);
+
+      if (ytInput.value.trim() && ytId) {
+        ytStatus.textContent = `Extracted YouTube ID: ${ytId}`;
+        ytStatus.className = "status-line ok";
+      } else if (ytInput.value.trim()) {
+        ytStatus.textContent = "Could not find an 11-character YouTube ID in that link.";
+        ytStatus.className = "status-line warn";
+      } else {
+        ytStatus.textContent = "Supports youtube.com/watch, youtu.be, /shorts/, /embed/, /live/";
+        ytStatus.className = "status-line";
+      }
+
+      if (isShorts && aspectEl.value === "16:9") {
+        aspectEl.value = "9:16";
+      }
+
+      if (ytId !== lastRenderedId) {
+        lastRenderedId = ytId;
+        renderThumbPreview(ytId);
+      }
+
+      if (!slugEditedManually) {
+        slugEl.value = slugify(titleEl.value) || "new-video-project";
+      }
+
+      const isRec = sectionEl.value === "recreation";
+      recFields.hidden = !isRec;
+
+      const finalId = slugify(slugEl.value) || "new-video-project";
+      const collisionNote = existingIds.has(finalId) ? "  // NOTE: ID already exists in PROJECTS\n" : "";
+
+      const obj = {
+        id: finalId,
+        section: sectionEl.value,
+        title: titleEl.value.trim() || "Untitled Video Project",
+        youtubeId: ytId,
+        aspect: aspectEl.value,
+        category: categoryEl.value.trim() || (sectionEl.value === "showreel" ? "Showreel" : "Commercial"),
+        client: clientEl.value.trim() || (isRec ? "Craft Recreation" : "Confidential"),
+        role: checkedValues("roles-group"),
+        tools: checkedValues("tools-group"),
+        date: dateEl.value || localIso,
+        duration: durationEl.value.trim() || "01:00",
+        summary: summaryEl.value.trim() || "One line: what it was and why it works.",
+        challenge: "",
+        approach: "",
+        result: "",
+        featured: featuredEl.checked,
+        thumb: ""
+      };
+
+      if (isRec) {
+        const origInfo = extractYouTubeInfo(origUrlEl.value);
+        if (origInfo.id || origCreditEl.value.trim()) {
+          obj.original = {
+            youtubeId: origInfo.id,
+            credit: origCreditEl.value.trim()
+          };
+        }
+      }
+
+      codeOutput.textContent = `${collisionNote}${JSON.stringify(obj, null, 2)},`;
+    }
+
+    slugEl.addEventListener("input", () => {
+      slugEditedManually = slugEl.value.trim().length > 0;
+      updateAll();
+    });
+
+    for (const el of [ytInput, sectionEl, categoryEl, titleEl, clientEl, aspectEl, durationEl, dateEl, featuredEl, summaryEl, origUrlEl, origCreditEl]) {
+      el.addEventListener("input", updateAll);
+      el.addEventListener("change", updateAll);
+    }
+
+    document.getElementById("roles-group").addEventListener("change", updateAll);
+    document.getElementById("tools-group").addEventListener("change", updateAll);
+
+    copyBtn.addEventListener("click", async () => {
+      const text = codeOutput.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => { copyBtn.textContent = "Copy object"; }, 2000);
+    });
+
+    updateAll();
+  </script>
+</body>
+</html>
