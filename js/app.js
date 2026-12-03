@@ -40,6 +40,7 @@ const BY_SECTION = {
   client: SORTED.filter((p) => p.section === "client"),
   showreel: SORTED.filter((p) => p.section === "showreel"),
   recreation: SORTED.filter((p) => p.section === "recreation"),
+  viral: SORTED.filter((p) => p.section === "viral"),
 };
 
 const player = createTheaterPlayer(SORTED);
@@ -325,6 +326,7 @@ function buildCard(project, { featured = false, eager = false, aspectOverride = 
   const badgesTop = document.createElement("div");
   badgesTop.className = "thumb-badges-top";
   if (isNewProject(project)) badgesTop.appendChild(createChip("NEW", "chip-new"));
+  if (project.proof?.badge) badgesTop.appendChild(createChip(project.proof.badge, "chip-proof"));
   if (project.section === "recreation") badgesTop.appendChild(createChip("Recreation", "chip-tag"));
   if (project.sample) badgesTop.appendChild(createChip("SAMPLE", "chip-tag chip-tag--sample"));
   thumbBox.appendChild(badgesTop);
@@ -395,6 +397,20 @@ function buildCard(project, { featured = false, eager = false, aspectOverride = 
       roles.appendChild(createChip(r, "role-chip"));
     }
     body.appendChild(roles);
+  }
+
+  if (project.proof?.url) {
+    const proofLink = document.createElement("a");
+    proofLink.className = "card-proof-link";
+    proofLink.href = project.proof.url;
+    proofLink.target = "_blank";
+    proofLink.rel = "noopener noreferrer";
+    proofLink.textContent = project.proof.label || project.proof.badge || "View live proof";
+    proofLink.insertAdjacentHTML(
+      "beforeend",
+      '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M4.5 9.5L9.5 4.5M5.5 4.5h4v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    );
+    body.appendChild(proofLink);
   }
 
   article.appendChild(body);
@@ -519,8 +535,9 @@ function renderShowreels() {
 
 function renderRecreations() {
   const recs = BY_SECTION.recreation;
-  const landscape = recs.filter((p) => p.aspect !== "9:16");
-  const vertical = recs.filter((p) => p.aspect === "9:16");
+  const isVertical = (p) => p.aspect === "9:16" || p.aspect === "3:4" || p.aspect === "4:5";
+  const landscape = recs.filter((p) => !isVertical(p));
+  const vertical = recs.filter(isVertical);
 
   const gridEl = document.getElementById("recreation-grid");
   const lFrag = document.createDocumentFragment();
@@ -544,6 +561,45 @@ function renderRecreations() {
   } else {
     vWrap.hidden = true;
   }
+}
+
+function renderViralStyle() {
+  const sectionEl = document.getElementById("viral");
+  const gridEl = document.getElementById("viral-grid");
+  const ctaWrap = document.getElementById("viral-cta-wrap");
+  if (!sectionEl || !gridEl) return;
+
+  const items = BY_SECTION.viral;
+  const tiktokUrl = (SITE.contact?.tiktok || "").trim();
+
+  if (items.length === 0 && !tiktokUrl) {
+    sectionEl.hidden = true;
+    return;
+  }
+  sectionEl.hidden = false;
+
+  if (ctaWrap) {
+    ctaWrap.replaceChildren();
+    if (tiktokUrl) {
+      const link = document.createElement("a");
+      link.className = "btn btn--ember btn--sm";
+      link.href = tiktokUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "More edits on TikTok (@chamaraedit)";
+      link.insertAdjacentHTML(
+        "beforeend",
+        '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M4.5 9.5L9.5 4.5M5.5 4.5h4v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      );
+      ctaWrap.appendChild(link);
+    }
+  }
+
+  const frag = document.createDocumentFragment();
+  items.forEach((p, idx) =>
+    frag.appendChild(buildCard(p, { aspectOverride: p.aspect || "9:16", staggerIdx: idx }))
+  );
+  gridEl.replaceChildren(frag);
 }
 
 function renderServicesAboutContact() {
@@ -686,6 +742,7 @@ function renderServicesAboutContact() {
 
   for (const [label, url] of [
     ["Upwork", c.upwork],
+    ["TikTok", c.tiktok],
     ["Facebook", c.facebook],
     ["Instagram", c.instagram],
     ["YouTube", c.youtube],
@@ -785,6 +842,8 @@ scheduleIdle(async () => {
   renderShowreels();
   await yieldIdle();
   renderRecreations();
+  await yieldIdle();
+  renderViralStyle();
   await yieldIdle();
   renderServicesAboutContact();
   await yieldIdle();
